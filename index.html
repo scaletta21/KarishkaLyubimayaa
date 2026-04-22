@@ -1,0 +1,186 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>С Днем Рождения!</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #ffe6ee;
+            color: #d63384;
+            text-align: center;
+        }
+
+        .start-screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #ffe6ee;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 24px;
+            padding: 0 20px;
+            color: #ff4d88;
+        }
+
+        .btn {
+            margin-top: 20px;
+            padding: 15px 35px;
+            background: #ff4d88;
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255,0,100,0.3);
+            transition: transform 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .center-wrapper {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 85%;
+            max-width: 500px;
+            display: none;
+            z-index: 5;
+        }
+
+        .center-text {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 25px;
+            border-radius: 20px;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 10px 30px rgba(255,0,100,0.15);
+            font-size: 16px;
+            line-height: 1.6;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .line {
+            opacity: 0;
+            transform: translateY(20px);
+            margin-bottom: 15px;
+        }
+
+        .animate-line {
+            animation: fadeIn 1.2s forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+
+<audio id="music" preload="auto" playsinline>
+    <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<div class="start-screen" id="startScreen">
+    <h1>С днем рождения, любимая моя ❤️</h1>
+    <button class="btn" onclick="startProject()">Открыть подарок</button>
+</div>
+
+<div class="center-wrapper" id="centerWrapper">
+    <div class="center-text" id="textBox">
+        <div class="line"><b>С днем рождения, любимая моя! ❤️❤️❤️</b></div>
+        <div class="line">Сегодня уже второй день рождения, который мы празднуем вместе, и я очень рад, что мы всё еще рядом. Ты моё солнце, мой свет и делаешь меня счастливым каждый день. Я тебя очень сильно люблю! ❤️❤️❤️</div>
+        <div class="line">Желаю тебе счастья (со мной!), здоровья, достатка и добиваться всего, чего ты захочешь. Я тебя очень сильно ценю. Спасибо тебе за то, что ты есть в моей жизни! 💞💞💞</div>
+        <div class="line">Ты — важнейший человек для меня. Я безумно рад, что мы тогда не расстались навсегда. Теперь я уверен, что у нас всё получится. Давай отпразднуем еще сто твоих дней рождения вместе! Люблю тебя! ❤️❤️❤️</div>
+    </div>
+</div>
+
+<canvas id="rain"></canvas>
+
+<script>
+const canvas = document.getElementById("rain");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const textArray = "I LOVE YOU".split("");
+const fontSize = 16;
+const columns = Math.floor(canvas.width / fontSize);
+const drops = Array(columns).fill(1);
+
+function drawRain() {
+    ctx.fillStyle = "rgba(255, 230, 240, 0.15)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "#ff4d88";
+    ctx.font = fontSize + "px Arial";
+
+    for (let i = 0; i < drops.length; i++) {
+        const char = textArray[Math.floor(Math.random() * textArray.length)];
+        ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+        }
+        drops[i]++;
+    }
+}
+
+function startProject() {
+    const audio = document.getElementById("music");
+    const startScreen = document.getElementById("startScreen");
+    const centerWrapper = document.getElementById("centerWrapper");
+    const lines = document.querySelectorAll(".line");
+
+    // Скрываем начальный экран
+    startScreen.style.display = "none";
+    centerWrapper.style.display = "block";
+
+    // Запускаем музыку
+    audio.play().catch(error => {
+        console.log("Ошибка воспроизведения:", error);
+    });
+
+    // Запускаем анимацию текста с задержкой
+    lines.forEach((line, index) => {
+        setTimeout(() => {
+            line.classList.add("animate-line");
+        }, index * 1000); // Строки появляются по очереди каждую секунду
+    });
+
+    // Запускаем дождь
+    setInterval(drawRain, 50);
+}
+
+// Корректное изменение размера при повороте экрана
+window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+</script>
+
+</body>
+</html>
